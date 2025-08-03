@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>¿Quieres salir conmigo?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    background: radial-gradient(circle at 30% 30%, #ffe3f2, #f8c0e7 60%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    color: #3f2a5b;
+  }
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 60px -10px rgba(124, 58, 237, 0.18), 0 10px 20px -5px rgba(99, 102, 241, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.9rem;
+    line-height: 1.2;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    margin: 0 0 1.75rem;
+    font-size: 1rem;
+    color: #7a6e92;
+  }
+  .buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+  }
+  .btn {
+    position: relative;
+    padding: 0.85rem 1.8rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+    min-width: 120px;
+  }
+  .btn:focus { outline: 3px solid rgba(99,102,241,0.5); }
+  .si {
+    background: linear-gradient(135deg,#ff8ec5,#ff4776);
+    color: white;
+    box-shadow: 0 14px 40px -5px rgba(255, 72, 118, 0.5);
+  }
+  .no {
+    background: linear-gradient(135deg,#8c8fa3,#6e6f9e);
+    color: white;
+    box-shadow: 0 14px 40px -5px rgba(110, 111, 158, 0.5);
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.02); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  #imagen {
+    margin-top: 1rem;
+    min-height: 220px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #imagen img {
+    max-width: 260px;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px -10px rgba(216,27,96,0.3);
+    transition: transform .4s ease;
+  }
+  .gracias {
+    font-size: 1rem;
+    color: #d81b60;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .gracias.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .shrink {
+    animation: shrink 0.5s ease forwards;
+  }
+  @keyframes shrink {
+    0% { transform: scale(1); }
+    50% { transform: scale(.85); }
+    100% { transform: scale(1); }
+  }
+  .confetti {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: #ffd166;
+    opacity: 0;
+    will-change: transform, opacity;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+  <div class="card" aria-label="Caja de pregunta de salir conmigo">
+    <h1>¿Quieres verme el Lunes?</h1>
+    <p class="subtitle">Elige con sinceridad, no hay presión 😄</p>
+
+    <div class="buttons">
+      <button class="btn si" aria-label="Sí" id="btnSi">
+        Sí <span>💖</span>
+      </button>
+      <button class="btn no" aria-label="No" id="btnNo">
+        No <span>😒</span>
+      </button>
+    </div>
+
+    <div id="imagen" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <template id="confetti-template">
+    <div class="confetti"></div>
+  </template>
+
+  <script>
+    const contenedor = document.getElementById("imagen");
+    const btnSi = document.getElementById("btnSi");
+    const btnNo = document.getElementById("btnNo");
+
+    function clear() {
+      contenedor.innerHTML = "";
+    }
+
+    function mostrarSi() {
+      clear();
+      // imagen de amor
+      const img = document.createElement("img");
+      img.src = "amor.jpg"; // asegúrate de tener este archivo en la misma carpeta
+      img.alt = "Corazón de amor";
+      img.setAttribute("aria-label", "Imagen de amor");
+      contenedor.appendChild(img);
+
+      // agradecimiento debajo
+      const texto = document.createElement("div");
+      texto.className = "gracias";
+      texto.textContent = "Gracias por decir que sí, nos vemos el lunes 💕";
+      contenedor.appendChild(texto);
+      // forzar el efecto de aparición
+      requestAnimationFrame(() => {
+        texto.classList.add("show");
+      });
+
+      // latido
+      img.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(1.08)" },
+        { transform: "scale(1)" }
+      ], {
+        duration: 600,
+        easing: "ease-in-out"
+      });
+
+      // confetti breve
+      lanzarConfetti(25);
+    }
+
+    function mostrarNo() {
+      clear();
+      const img = document.createElement("img");
+      img.src = "Holapepe.avif";
+      img.alt = "Cara aburrida";
+      img.setAttribute("aria-label", "Imagen de cara aburrida");
+      contenedor.appendChild(img);
+      // efecto de encogerse rápidamente y volver
+      img.classList.add("shrink");
+      setTimeout(() => {
+        img.classList.remove("shrink");
+      }, 500);
+    }
+
+    btnSi.addEventListener("click", mostrarSi);
+    btnNo.addEventListener("click", mostrarNo);
+
+    // confetti sencillo
+    function lanzarConfetti(cantidad) {
+      for (let i = 0; i < cantidad; i++) {
+        const pieza = document.createElement("div");
+        pieza.className = "confetti";
+        const palette = ["#ffb3c1", "#ffd166", "#f4a261", "#e76f51", "#cdb4db"];
+        pieza.style.background = palette[Math.floor(Math.random() * palette.length)];
+        contenedor.appendChild(pieza);
+        pieza.style.left = (50 + (Math.random() - 0.5) * 60) + "%";
+        pieza.style.top = "10%";
+        pieza.style.opacity = "1";
+        const delay = Math.random() * 100;
+        setTimeout(() => {
+          pieza.animate([
+            { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+            {
+              transform: `translateY(${120 + Math.random() * 80}px) rotate(${360 * Math.random()}deg)`,
+              opacity: 0
+            }
+          ], {
+            duration: 1200 + Math.random() * 400,
+            easing: "cubic-bezier(.25,.8,.5,1)"
+          }).onfinish = () => {
+            pieza.remove();
+          };
+        }, delay);
+      }
+    }
+  </script>
+
+</body>
+</html>
